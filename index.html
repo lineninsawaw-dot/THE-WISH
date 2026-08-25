@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE WISH</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+html,body{
+width:100%;
+height:100%;
+overflow:hidden;
+background:#030305;
+color:white;
+font-family:Georgia,serif
+}
+
+body{
+background:
+radial-gradient(circle at 50% 30%,#29231d,#09090c 55%,#010102)
+}
+
+#app{
+width:100%;
+height:100%;
+position:relative;
+overflow:hidden
+}
+
+.grain{
+position:fixed;
+inset:-50%;
+pointer-events:none;
+opacity:.06;
+z-index:99;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+animation:noise .15s steps(2) infinite
+}
+
+@keyframes noise{
+0%{transform:translate(0,0)}
+25%{transform:translate(2%,-2%)}
+50%{transform:translate(-2%,2%)}
+75%{transform:translate(2%,2%)}
+100%{transform:translate(-2%,-2%)}
+}
+
+.screen{
+position:absolute;
+inset:0;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+text-align:center;
+padding:25px;
+transition:1.3s
+}
+
+#home{
+background:
+radial-gradient(circle at 50% 35%,#302b25,#0b0b0f 55%,#020203)
+}
+
+#home.hide{
+opacity:0;
+transform:scale(1.08);
+pointer-events:none
+}
+
+.small{
+font-size:10px;
+letter-spacing:5px;
+color:#777;
+margin-bottom:18px
+}
+
+h1{
+font-size:clamp(50px,14vw,90px);
+font-weight:400;
+letter-spacing:8px;
+text-shadow:0 0 35px #ffffff20
+}
+
+.subtitle{
+margin-top:15px;
+font-size:14px;
+font-style:italic;
+color:#888
+}
+
+.form{
+width:min(500px,90vw);
+margin-top:35px
+}
+
+input,textarea{
+width:100%;
+background:#09090cdd;
+border:1px solid #3e3a34;
+border-radius:12px;
+color:white;
+padding:15px;
+margin-bottom:10px;
+outline:none;
+text-align:center
+}
+
+textarea{
+height:110px;
+resize:none
+}
+
+input:focus,textarea:focus{
+border-color:#b18b5b;
+box-shadow:0 0 25px #b18b5b22
+}
+
+button{
+cursor:pointer
+}
+
+#wishBtn{
+width:240px;
+height:50px;
+border-radius:30px;
+border:1px solid #806744;
+background:#181511;
+color:#dfcba9;
+letter-spacing:2px;
+margin-top:10px;
+transition:.3s
+}
+
+#wishBtn:hover{
+background:#30291f;
+transform:translateY(-2px)
+}
+
+#wishBtn:active{
+transform:scale(.95)
+}
+
+/* PROCESS */
+
+#process{
+opacity:0;
+pointer-events:none;
+background:
+radial-gradient(circle,#2d271e,#0d0b09 45%,#010101)
+}
+
+#process.active{
+opacity:1;
+pointer-events:auto
+}
+
+.ritual{
+position:relative;
+width:210px;
+height:210px;
+border:1px solid #c59c62;
+border-radius:50%;
+box-shadow:0 0 45px #c59c6225;
+animation:spin 10s linear infinite
+}
+
+.ritual:before{
+content:"";
+position:absolute;
+inset:25px;
+border:1px dashed #c59c6277;
+border-radius:50%;
+animation:spinReverse 6s linear infinite
+}
+
+.ritual:after{
+content:"";
+position:absolute;
+inset:55px;
+border:1px solid #c59c6255;
+transform:rotate(45deg)
+}
+
+.core{
+position:absolute;
+width:50px;
+height:50px;
+border-radius:50%;
+border:1px solid #d6aa69;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+box-shadow:0 0 30px #d6aa6955;
+animation:pulse 1.5s infinite
+}
+
+.symbol{
+position:absolute;
+color:#d9b273;
+font-size:20px
+}
+
+.a{top:5px;left:50%;transform:translateX(-50%)}
+.b{right:8px;top:50%;transform:translateY(-50%)}
+.c{bottom:5px;left:50%;transform:translateX(-50%)}
+.d{left:8px;top:50%;transform:translateY(-50%)}
+
+@keyframes spin{
+to{transform:rotate(360deg)}
+}
+
+@keyframes spinReverse{
+to{transform:rotate(-360deg)}
+}
+
+@keyframes pulse{
+50%{
+transform:translate(-50%,-50%) scale(1.3);
+box-shadow:0 0 50px #d6aa6999
+}
+}
+
+.processTitle{
+margin-top:35px;
+font-size:11px;
+letter-spacing:4px;
+color:#ddcdb4
+}
+
+#processText{
+margin-top:13px;
+font-size:12px;
+color:#777
+}
+
+.progress{
+width:min(300px,70vw);
+height:2px;
+background:#27231e;
+margin-top:25px
+}
+
+#bar{
+width:0;
+height:100%;
+background:#d2a363;
+box-shadow:0 0 15px #d2a363;
+transition:.1s
+}
+
+#percent{
+font-size:10px;
+color:#666;
+margin-top:8px
+}
+
+/* DRAMA */
+
+#drama{
+opacity:0;
+pointer-events:none;
+background:
+linear-gradient(#10172244,#000000dd),
+linear-gradient(120deg,#303b4c,#151821 50%,#050609)
+}
+
+#drama.active{
+opacity:1;
+pointer-events:auto
+}
+
+.rain{
+position:absolute;
+inset:-20%;
+background:
+repeating-linear-gradient(
+110deg,
+transparent 0 9px,
+#b9cce522 10px,
+transparent 11px
+);
+background-size:25px 25px;
+animation:rain .25s linear infinite
+}
+
+@keyframes rain{
+to{background-position:0 25px}
+}
+
+.person{
+position:absolute;
+bottom:15%;
+left:50%;
+transform:translateX(-50%);
+width:100px;
+height:300px
+}
+
+.head{
+position:absolute;
+top:0;
+left:30px;
+width:42px;
+height:52px;
+border-radius:50%;
+background:#101218
+}
+
+.body{
+position:absolute;
+top:48px;
+left:15px;
+width:70px;
+height:180px;
+border-radius:35px 35px 5px 5px;
+background:#090b10
+}
+
+.leg{
+position:absolute;
+bottom:0;
+width:23px;
+height:100px;
+background:#07080c;
+border-radius:20px
+}
+
+.l1{left:25px}
+.l2{right:25px}
+
+.dialog{
+position:absolute;
+bottom:8%;
+left:7%;
+right:7%;
+text-align:center;
+opacity:0;
+transform:translateY(20px);
+transition:1s;
+text-shadow:0 2px 15px black
+}
+
+.dialog.show{
+opacity:1;
+transform:translateY(0)
+}
+
+.episode{
+display:block;
+font-size:9px;
+letter-spacing:4px;
+color:#999;
+margin-bottom:12px
+}
+
+#dialogText{
+font-size:clamp(18px,4vw,27px);
+line-height:1.6
+}
+
+#next{
+position:absolute;
+right:20px;
+bottom:20px;
+width:80px;
+height:40px;
+border:1px solid #777;
+border-radius:20px;
+background:#111c;
+color:white;
+opacity:0;
+pointer-events:none
+}
+
+#next.show{
+opacity:1;
+pointer-events:auto
+}
+
+@media(max-width:600px){
+h1{letter-spacing:5px}
+.ritual{width:180px;height:180px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="app">
+
+<div class="grain"></div>
+
+<!-- HOME -->
+<section id="home" class="screen">
+
+<div class="small">AN INTERACTIVE STORY</div>
+
+<h1>THE WISH</h1>
+
+<div class="subtitle">
+"Every wish has a price."
+</div>
+
+<div class="form">
+
+<input
+id="name"
+maxlength="80"
+placeholder="Namamu..."
+autocomplete="off">
+
+<textarea
+id="wish"
+maxlength="1000"
+placeholder="Tulis satu permintaan..."></textarea>
+
+<button id="wishBtn" onclick="startWish()">
+KABULKAN PERMINTAAN
+</button>
+
+</div>
+
+</section>
+
+
+<!-- PROCESSING -->
+<section id="process" class="screen">
+
+<div class="ritual">
+
+<div class="core"></div>
+
+<div class="symbol a">☽</div>
+<div class="symbol b">✦</div>
+<div class="symbol c">◈</div>
+<div class="symbol d">✧</div>
+
+</div>
+
+<div class="processTitle">
+PERMINTAAN SEDANG DIPROSES
+</div>
+
+<div id="processText">
+Membaca keinginanmu...
+</div>
+
+<div class="progress">
+<div id="bar"></div>
+</div>
+
+<div id="percent">0%</div>
+
+</section>
+
+
+<!-- DRAMA -->
+<section id="drama" class="screen">
+
+<div class="rain"></div>
+
+<div class="person">
+
+<div class="head"></div>
+<div class="body"></div>
+<div class="leg l1"></div>
+<div class="leg l2"></div>
+
+</div>
+
+<div id="dialog" class="dialog">
+
+<span id="episode" class="episode">
+SEOUL • 11:47 PM
+</span>
+
+<span id="dialogText"></span>
+
+</div>
+
+<button id="next" onclick="nextScene()">
+NEXT →
+</button>
+
+</section>
+
+</div>
+
+
+<script>
+
+let userName="";
+let userWish="";
+let scene=0;
+
+const messages=[
+"Membaca keinginanmu...",
+"Menyusun kemungkinan...",
+"Mencari jalan yang tersembunyi...",
+"Menghubungkan sebab dan akibat...",
+"Menghitung harga permintaan...",
+"Mencari konsekuensi...",
+"Membuka jalan cerita...",
+"Permintaan telah diterima."
+];
+
+function startWish(){
+
+const name=
+document.getElementById("name").value.trim();
+
+const wish=
+document.getElementById("wish").value.trim();
+
+if(!name){
+alert("Masukkan namamu terlebih dahulu.");
+return;
+}
+
+if(!wish){
+alert("Tulis permintaanmu terlebih dahulu.");
+return;
+}
+
+userName=name;
+userWish=wish;
+
+document.getElementById("home")
+.classList.add("hide");
+
+setTimeout(startProcess,900);
+}
+
+
+function startProcess(){
+
+const process=
+document.getElementById("process");
+
+const bar=
+document.getElementById("bar");
+
+const percent=
+document.getElementById("percent");
+
+const text=
+document.getElementById("processText");
+
+process.classList.add("active");
+
+let progress=0;
+
+const timer=setInterval(()=>{
+
+progress+=Math.random()*2+1;
+
+if(progress>=100)
+progress=100;
+
+bar.style.width=progress+"%";
+
+percent.innerText=
+Math.floor(progress)+"%";
+
+let index=Math.min(
+messages.length-1,
+Math.floor(progress/14)
+);
+
+text.innerText=messages[index];
+
+if(progress>=100){
+
+clearInterval(timer);
+
+setTimeout(showDrama,1600);
+
+}
+
+},100);
+
+}
+
+
+function showDrama(){
+
+document.getElementById("process")
+.classList.remove("active");
+
+document.getElementById("drama")
+.classList.add("active");
+
+setTimeout(showScene,1400);
+
+}
+
+
+function showScene(){
+
+const dialog=
+document.getElementById("dialog");
+
+const text=
+document.getElementById("dialogText");
+
+const scenes=[
+
+userName+"... kamu akhirnya datang.",
+
+"Aku sudah menunggu seseorang seperti kamu.",
+
+"Tapi aku ingin tahu... kenapa kamu membuat permintaan itu?",
+
+"Kamu tahu, setiap permintaan selalu memiliki harga.",
+
+"Dan sekarang... semuanya sudah dimulai."
+
+];
+
+text.innerText=scenes[scene];
+
+dialog.classList.add("show");
+
+document.getElementById("next")
+.classList.add("show");
+
+}
+
+
+function nextScene(){
+
+scene++;
+
+document.getElementById("dialog")
+.classList.remove("show");
+
+document.getElementById("next")
+.classList.remove("show");
+
+setTimeout(()=>{
+
+if(scene<5){
+
+showScene();
+
+}else{
+
+finalScene();
+
+}
+
+},700);
+
+}
+
+
+function finalScene(){
+
+const dialog=
+document.getElementById("dialog");
+
+const text=
+document.getElementById("dialogText");
+
+document.getElementById("episode")
+.innerText="YOUR WISH";
+
+text.innerHTML=
+"“"+escapeHTML(userWish)+"”"+
+"<br><br>"+
+"<span style='font-size:13px;color:#aaa'>"+
+"Your story has begun."+
+"</span>";
+
+dialog.classList.add("show");
+
+}
+
+
+function escapeHTML(text){
+
+return String(text)
+.replaceAll("&","&amp;")
+.replaceAll("<","&lt;")
+.replaceAll(">","&gt;")
+.replaceAll('"',"&quot;")
+.replaceAll("'","&#039;");
+
+}
+
+</script>
+
+</body>
+</html>
